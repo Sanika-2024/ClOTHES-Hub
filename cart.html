@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cart & Checkout – SummerGlow</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<nav>
+  <div class="nav-inner">
+    <a class="logo" href="index.html">☀️ SummerGlow</a>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="index.html">Home</a></li><li><a href="products.html">Products</a></li>
+      <li><a href="wishlist.html">Wishlist</a></li>
+      <li><a href="cart.html" style="color:var(--primary)">Cart</a></li>
+      <li><a href="games.html">🎰 Games</a></li><li><a href="feedback.html">Reviews</a></li><li><a href="contact.html">Contact</a></li>
+    </ul>
+    <div class="nav-actions">
+      <a href="wishlist.html" class="nav-icon">❤️<span class="wl-badge" style="display:none">0</span></a>
+      <a href="cart.html" class="nav-icon">🛒<span class="cart-badge" style="display:none">0</span></a>
+      <div class="hamburger" onclick="document.getElementById('navLinks').classList.toggle('open')"><span></span><span></span><span></span></div>
+    </div>
+  </div>
+</nav>
+
+<div class="page-header">
+  <h1>🛒 Cart & <span style="background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent">Checkout</span></h1>
+</div>
+
+<section>
+  <div class="section-inner">
+    <div id="emptyCart" class="empty-state" style="display:none">
+      <div class="icon">🛒</div>
+      <h3>Your cart is empty</h3>
+      <p>Add some summer essentials!</p>
+      <a href="products.html" class="btn btn-primary" style="display:inline-block;margin-top:1rem">Shop Now</a>
+    </div>
+
+    <div id="cartContent">
+      <div class="cart-layout">
+        <div>
+          <div style="background:var(--card);border-radius:var(--radius);padding:1.5rem;border:1px solid rgba(255,255,255,.06)">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
+              <h3 style="font-size:1.2rem;font-weight:700">Cart Items</h3>
+              <button onclick="Store.clearCart();renderCart()" style="background:none;border:none;color:#e74c3c;cursor:pointer;font-size:.85rem">Clear All</button>
+            </div>
+            <table class="cart-table"><thead><tr>
+              <th>Product</th><th>Price</th><th>Qty</th><th>Total</th><th></th>
+            </tr></thead>
+            <tbody id="cartBody"></tbody></table>
+          </div>
+
+          <!-- CHECKOUT FORM -->
+          <div class="checkout-form" id="checkoutForm" style="display:none">
+            <h3>🏠 Shipping Details</h3>
+            <div class="form-row">
+              <div class="form-group"><label>Full Name *</label><input type="text" id="fName" placeholder="Priya Sharma" required><p class="error-msg" id="eNm"></p></div>
+              <div class="form-group"><label>Email *</label><input type="email" id="fEmail" placeholder="priya@email.com" required><p class="error-msg" id="eEm"></p></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label>Phone Number *</label><input type="tel" id="fPhone" placeholder="9876543210" maxlength="10" required><p class="error-msg" id="ePh"></p></div>
+              <div class="form-group"><label>City *</label><input type="text" id="fCity" placeholder="Mumbai" required><p class="error-msg" id="eCi"></p></div>
+            </div>
+            <div class="form-group"><label>Full Address *</label><textarea id="fAddr" rows="3" placeholder="House No, Street, Area, State, PIN" required></textarea><p class="error-msg" id="eAd"></p></div>
+            <div class="form-group">
+              <label>Payment Method *</label>
+              <div class="radio-group">
+                <label class="radio-option"><input type="radio" name="payment" value="upi" checked> UPI / QR Pay</label>
+                <label class="radio-option"><input type="radio" name="payment" value="card"> Credit / Debit Card</label>
+                <label class="radio-option"><input type="radio" name="payment" value="cod"> Cash on Delivery</label>
+                <label class="radio-option"><input type="radio" name="payment" value="netbanking"> Net Banking</label>
+              </div>
+            </div>
+            <div class="checkbox-wrap">
+              <input type="checkbox" id="terms" required>
+              <label for="terms">I agree to the <a href="#" style="color:var(--primary)">Terms & Conditions</a> and <a href="#" style="color:var(--primary)">Privacy Policy</a></label>
+            </div>
+            <p class="error-msg" id="eTr"></p>
+            <button onclick="placeOrder()" class="btn btn-primary" style="width:100%;padding:.9rem;font-size:1rem">✅ Place Order</button>
+          </div>
+        </div>
+
+        <!-- ORDER SUMMARY -->
+        <div class="order-summary">
+          <h3>Order Summary</h3>
+          <div class="summary-row"><span>Subtotal</span><span id="sumSubtotal">₹0</span></div>
+          <div class="summary-row"><span>Discount</span><span id="sumDiscount" style="color:#27ae60">-₹0</span></div>
+          <div class="summary-row"><span>Delivery</span><span id="sumDelivery">₹49</span></div>
+          <div class="summary-row total"><span>Total</span><span id="sumTotal">₹0</span></div>
+          <div class="coupon-wrap">
+            <input type="text" id="couponInput" placeholder="Coupon code">
+            <button onclick="applyCoupon()">Apply</button>
+          </div>
+          <p id="couponMsg" style="font-size:.8rem;min-height:16px;color:#27ae60"></p>
+          <div style="margin-top:1rem;background:rgba(255,107,53,.1);border-radius:8px;padding:.8rem;font-size:.8rem;color:var(--muted)">
+            🎰 <strong>Win coupons</strong> via our <a href="games.html" style="color:var(--primary)">Spin & Scratch game!</a>
+          </div>
+          <div style="display:flex;gap:1rem;margin-top:1rem">
+            <button onclick="showCheckout()" class="btn btn-primary" style="flex:1">Checkout →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ORDER SUCCESS MODAL -->
+<div id="successModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:9999;display:none;align-items:center;justify-content:center">
+  <div style="background:var(--card);border-radius:var(--radius);padding:3rem;text-align:center;max-width:420px;border:1px solid rgba(255,210,63,.3)">
+    <div style="font-size:4rem">🎉</div>
+    <h2 style="font-size:1.8rem;margin:.5rem 0">Order Placed!</h2>
+    <p style="color:var(--muted);margin-bottom:1.5rem">Your summer wardrobe is on its way! You'll receive a confirmation email shortly.</p>
+    <a href="feedback.html" class="btn btn-primary" style="display:block;margin-bottom:.7rem">⭐ Leave a Review</a>
+    <a href="products.html" class="btn btn-outline" style="display:block">Continue Shopping</a>
+  </div>
+</div>
+
+<footer>
+  <div class="footer-inner"><div class="footer-bottom"><p>© 2026 SummerGlow | <a href="index.html" style="color:var(--primary)">Home</a></p></div></div>
+</footer>
+
+<script src="js/data.js"></script>
+<script src="js/store.js"></script>
+<script>
+function renderCart(){
+  const cart=Store.getCart();
+  const empty=document.getElementById('emptyCart');
+  const content=document.getElementById('cartContent');
+  if(!cart.length){empty.style.display='block';content.style.display='none';return;}
+  empty.style.display='none';content.style.display='block';
+  const body=document.getElementById('cartBody');
+  body.innerHTML=cart.map(item=>{
+    const p=PRODUCTS.find(x=>x.id===item.productId);
+    if(!p)return'';
+    return`<tr>
+      <td><div style="display:flex;align-items:center;gap:.8rem">
+        <img class="cart-item-img" src="${p.image}" alt="${p.name}" onerror="this.src='https://via.placeholder.com/70?text=Item'">
+        <div><div class="cart-item-name">${p.name}</div><div class="cart-item-size">Size: ${item.size}</div></div>
+      </div></td>
+      <td>${Store.formatPrice(p.price)}</td>
+      <td><div class="qty-ctrl">
+        <button class="qty-btn" onclick="changeQty('${item.key}',-1)">−</button>
+        <span class="qty-num">${item.qty}</span>
+        <button class="qty-btn" onclick="changeQty('${item.key}',1)">+</button>
+      </div></td>
+      <td style="font-weight:700;color:var(--accent)">${Store.formatPrice(p.price*item.qty)}</td>
+      <td><button class="remove-btn" onclick="Store.removeFromCart('${item.key}');renderCart()">🗑️</button></td>
+    </tr>`;
+  }).join('');
+  updateSummary();
+}
+
+function changeQty(key,delta){
+  const cart=Store.getCart();
+  const item=cart.find(i=>i.key===key);
+  if(item){
+    const nq=item.qty+delta;
+    if(nq<1){Store.removeFromCart(key);}
+    else{Store.updateQty(key,nq);}
+    renderCart();
+  }
+}
+
+function updateSummary(){
+  const sub=Store.getCartTotal();
+  const disc=Store.getDiscount();
+  const discAmt=disc?Math.round(sub*disc.pct/100):0;
+  const delivery=sub>999?0:49;
+  const total=sub-discAmt+delivery;
+  document.getElementById('sumSubtotal').textContent=Store.formatPrice(sub);
+  document.getElementById('sumDiscount').textContent=`-${Store.formatPrice(discAmt)}`;
+  document.getElementById('sumDelivery').textContent=delivery===0?'FREE':Store.formatPrice(delivery);
+  document.getElementById('sumTotal').textContent=Store.formatPrice(total);
+}
+
+function applyCoupon(){
+  const code=document.getElementById('couponInput').value.trim();
+  const result=Store.applyDiscount(code);
+  const msg=document.getElementById('couponMsg');
+  if(result){msg.style.color='#27ae60';msg.textContent=`✅ "${result.code}" applied! ${result.pct}% off!`;}
+  else{msg.style.color='#e74c3c';msg.textContent='❌ Invalid coupon code.';}
+  updateSummary();
+}
+
+function showCheckout(){
+  const form=document.getElementById('checkoutForm');
+  form.style.display=form.style.display==='none'?'block':'none';
+  if(form.style.display==='block') form.scrollIntoView({behavior:'smooth'});
+}
+
+function placeOrder(){
+  const name=document.getElementById('fName').value.trim();
+  const email=document.getElementById('fEmail').value.trim();
+  const phone=document.getElementById('fPhone').value.trim();
+  const city=document.getElementById('fCity').value.trim();
+  const addr=document.getElementById('fAddr').value.trim();
+  const terms=document.getElementById('terms').checked;
+  let valid=true;
+
+  const setErr=(id,msg)=>{document.getElementById(id).textContent=msg;valid=false;};
+  const clrErr=(id)=>{document.getElementById(id).textContent='';};
+
+  if(!name){setErr('eNm','Name is required');}else{clrErr('eNm');}
+  if(!email||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){setErr('eEm','Valid email required');}else{clrErr('eEm');}
+  if(!phone||phone.length!==10||isNaN(phone)){setErr('ePh','Valid 10-digit phone required');}else{clrErr('ePh');}
+  if(!city){setErr('eCi','City is required');}else{clrErr('eCi');}
+  if(!addr){setErr('eAd','Address is required');}else{clrErr('eAd');}
+  if(!terms){setErr('eTr','Please accept terms & conditions');}else{clrErr('eTr');}
+  if(!valid)return;
+
+  Store.clearCart();
+  const modal=document.getElementById('successModal');
+  modal.style.display='flex';
+}
+
+document.addEventListener('DOMContentLoaded',renderCart);
+</script>
+</body>
+</html>

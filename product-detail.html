@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Product Details – SummerGlow</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<nav>
+  <div class="nav-inner">
+    <a class="logo" href="index.html">☀️ SummerGlow</a>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="index.html">Home</a></li><li><a href="products.html" style="color:var(--primary)">Products</a></li>
+      <li><a href="wishlist.html">Wishlist</a></li><li><a href="cart.html">Cart</a></li>
+      <li><a href="games.html">🎰 Games</a></li><li><a href="feedback.html">Reviews</a></li><li><a href="contact.html">Contact</a></li>
+    </ul>
+    <div class="nav-actions">
+      <a href="wishlist.html" class="nav-icon">❤️<span class="wl-badge" style="display:none">0</span></a>
+      <a href="cart.html" class="nav-icon">🛒<span class="cart-badge" style="display:none">0</span></a>
+      <div class="hamburger" onclick="document.getElementById('navLinks').classList.toggle('open')"><span></span><span></span><span></span></div>
+    </div>
+  </div>
+</nav>
+
+<section style="padding-top:3rem">
+  <div class="section-inner">
+    <div class="breadcrumb" style="justify-content:flex-start;margin-bottom:2rem">
+      <a href="index.html">Home</a><span>›</span><a href="products.html">Products</a><span>›</span><span id="bcName">Product</span>
+    </div>
+    <div class="detail-wrap" id="detailWrap"></div>
+
+    <!-- REVIEWS SECTION -->
+    <div style="margin-top:3rem">
+      <h2 style="font-size:1.5rem;font-weight:700;margin-bottom:1.5rem">Customer Reviews</h2>
+      <div class="reviews-list" id="reviewsList"></div>
+      <div style="margin-top:2rem;background:var(--card);border-radius:var(--radius);padding:1.5rem;border:1px solid rgba(255,255,255,.06)">
+        <h3 style="margin-bottom:1rem;font-size:1.1rem">Write a Review</h3>
+        <div style="margin-bottom:1rem">
+          <p style="font-size:.85rem;color:var(--muted);margin-bottom:.5rem">Your Rating:</p>
+          <div id="starPicker" style="font-size:1.8rem;cursor:pointer;display:flex;gap:.2rem">
+            <span class="pick-star" data-v="1">☆</span><span class="pick-star" data-v="2">☆</span>
+            <span class="pick-star" data-v="3">☆</span><span class="pick-star" data-v="4">☆</span><span class="pick-star" data-v="5">☆</span>
+          </div>
+        </div>
+        <input type="text" id="reviewUser" placeholder="Your name" style="width:100%;background:#2a2a45;border:1px solid rgba(255,255,255,.1);color:var(--text);padding:.65rem 1rem;border-radius:8px;font-family:inherit;margin-bottom:.8rem;font-size:.9rem">
+        <textarea id="reviewText" rows="3" placeholder="Share your experience..." style="width:100%;background:#2a2a45;border:1px solid rgba(255,255,255,.1);color:var(--text);padding:.65rem 1rem;border-radius:8px;font-family:inherit;font-size:.9rem;resize:vertical"></textarea>
+        <button onclick="submitReview()" class="btn btn-primary" style="margin-top:.8rem">Submit Review</button>
+      </div>
+    </div>
+
+    <!-- RELATED PRODUCTS -->
+    <div style="margin-top:3rem">
+      <h2 style="font-size:1.5rem;font-weight:700;margin-bottom:1.5rem">You May Also Like</h2>
+      <div class="products-grid" id="relatedGrid"></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-inner"><div class="footer-bottom"><p>© 2026 SummerGlow | <a href="index.html" style="color:var(--primary)">Home</a></p></div></div>
+</footer>
+
+<script src="js/data.js"></script>
+<script src="js/store.js"></script>
+<script>
+let currentProduct=null, pickedRating=0;
+
+function renderDetail(p){
+  currentProduct=p;
+  document.title=`${p.name} – SummerGlow`;
+  document.getElementById('bcName').textContent=p.name;
+  const wl=Store.isWishlisted(p.id);
+  const disc=p.originalPrice?Math.round((1-p.price/p.originalPrice)*100):0;
+  document.getElementById('detailWrap').innerHTML=`
+    <div class="detail-img">
+      <img src="${p.image}" alt="${p.name}" onerror="this.src='https://via.placeholder.com/600x480/FF6B35/fff?text=${encodeURIComponent(p.name)}'" id="mainImg">
+      ${disc?`<span style="position:absolute;top:16px;left:16px;background:#27ae60;color:#fff;padding:.3rem .8rem;border-radius:50px;font-weight:700">-${disc}% OFF</span>`:''}
+    </div>
+    <div class="detail-info">
+      <span class="detail-cat">${p.category}</span>
+      ${p.badge?`<span class="tag-chip">${p.badge}</span>`:''}
+      <h1>${p.name}</h1>
+      <div class="card-stars" style="font-size:1.1rem;margin:.5rem 0">${Store.renderStars(p.rating)} <span style="color:var(--muted);font-size:.9rem">${p.rating}/5 (${p.reviews} reviews)</span></div>
+      <div class="detail-price">${Store.formatPrice(p.price)}${p.originalPrice?`<span class="old">${Store.formatPrice(p.originalPrice)}</span>`:''}</div>
+      <p class="detail-desc">${p.description}</p>
+      <p style="font-weight:600;margin-bottom:.6rem">Key Features:</p>
+      <ul class="detail-features">${p.features.map(f=>`<li>${f}</li>`).join('')}</ul>
+      <p style="font-size:.85rem;color:var(--muted);margin-bottom:.5rem;font-weight:600">Available Colors:</p>
+      <div style="display:flex;gap:.5rem;margin-bottom:1rem">${p.colors.map(c=>`<div style="width:28px;height:28px;border-radius:50%;background:${c};border:3px solid rgba(255,255,255,.3);cursor:pointer"></div>`).join('')}</div>
+      <p style="font-size:.85rem;color:var(--muted);margin-bottom:.5rem;font-weight:600">Select Size:</p>
+      <div class="size-options" id="sizeOpts">${p.sizes.map((s,i)=>`<button class="size-btn ${i===1?'active':''}" onclick="selectSize(this)">${s}</button>`).join('')}</div>
+      <div class="detail-actions">
+        <button class="btn btn-primary" onclick="Store.addToCart(${p.id},getSelectedSize())" style="flex:2">🛒 Add to Cart</button>
+        <button id="wlToggle" class="btn btn-outline" onclick="toggleWl(${p.id})" style="flex:1">${wl?'❤️ Saved':'🤍 Save'}</button>
+      </div>
+      <div style="margin-top:1rem;display:flex;gap:1rem;font-size:.82rem;color:var(--muted)">
+        <span>🚚 Free delivery above ₹999</span><span>↩️ 7-day returns</span>
+      </div>
+      <div style="margin-top:.8rem;background:rgba(255,210,63,.1);border:1px solid rgba(255,210,63,.3);border-radius:8px;padding:.8rem;font-size:.85rem">
+        💡 <strong>Pro Tip:</strong> Use code <span class="highlight">SUMMER20</span> for 20% off at checkout!
+      </div>
+    </div>`;
+  renderReviews(p.id);
+  renderRelated(p);
+}
+
+function selectSize(btn){
+  document.querySelectorAll('.size-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+}
+function getSelectedSize(){
+  return document.querySelector('.size-btn.active')?.textContent||'M';
+}
+function toggleWl(id){
+  const active=Store.toggleWishlist(id);
+  document.getElementById('wlToggle').textContent=active?'❤️ Saved':'🤍 Save';
+}
+function renderReviews(pid){
+  const rvs=Store.getReviews(pid);
+  const list=document.getElementById('reviewsList');
+  if(!rvs.length){list.innerHTML='<p style="color:var(--muted)">No reviews yet. Be the first!</p>';return;}
+  list.innerHTML=rvs.map(r=>`
+    <div class="review-card">
+      <div class="review-header">
+        <div class="review-avatar">${r.avatar||r.user.slice(0,2).toUpperCase()}</div>
+        <div class="review-meta"><h4>${r.user}</h4><span>${r.date}</span></div>
+        <div style="margin-left:auto">${Store.renderStars(r.rating)}</div>
+      </div>
+      <p class="review-text">${r.comment}</p>
+    </div>`).join('');
+}
+function renderRelated(p){
+  const related=PRODUCTS.filter(x=>x.category===p.category&&x.id!==p.id).slice(0,4);
+  document.getElementById('relatedGrid').innerHTML=related.map(x=>Store.buildProductCard(x)).join('');
+}
+
+// Star picker
+document.querySelectorAll('.pick-star').forEach(s=>{
+  s.addEventListener('mouseover',()=>{const v=+s.dataset.v;document.querySelectorAll('.pick-star').forEach((x,i)=>x.textContent=i<v?'★':'☆');});
+  s.addEventListener('click',()=>{pickedRating=+s.dataset.v;});
+  s.addEventListener('mouseleave',()=>{document.querySelectorAll('.pick-star').forEach((x,i)=>x.textContent=i<pickedRating?'★':'☆');});
+});
+function submitReview(){
+  const user=document.getElementById('reviewUser').value.trim();
+  const comment=document.getElementById('reviewText').value.trim();
+  if(!user||!comment||!pickedRating){Store.showToast('⚠️ Please fill all fields and pick a star rating','info');return;}
+  Store.addReview({productId:currentProduct.id,user,comment,rating:pickedRating,avatar:user.slice(0,2).toUpperCase()});
+  document.getElementById('reviewUser').value='';
+  document.getElementById('reviewText').value='';
+  pickedRating=0;
+  document.querySelectorAll('.pick-star').forEach(s=>s.textContent='☆');
+  renderReviews(currentProduct.id);
+  Store.showToast('✅ Review submitted!','success');
+}
+
+document.addEventListener('DOMContentLoaded',()=>{
+  const id=+new URLSearchParams(window.location.search).get('id');
+  const p=PRODUCTS.find(x=>x.id===id)||PRODUCTS[0];
+  renderDetail(p);
+});
+</script>
+</body>
+</html>

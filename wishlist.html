@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wishlist – SummerGlow</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<nav>
+  <div class="nav-inner">
+    <a class="logo" href="index.html">☀️ SummerGlow</a>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="index.html">Home</a></li><li><a href="products.html">Products</a></li>
+      <li><a href="wishlist.html" style="color:var(--primary)">Wishlist</a></li>
+      <li><a href="cart.html">Cart</a></li><li><a href="games.html">🎰 Games</a></li>
+      <li><a href="feedback.html">Reviews</a></li><li><a href="contact.html">Contact</a></li>
+    </ul>
+    <div class="nav-actions">
+      <a href="wishlist.html" class="nav-icon">❤️<span class="wl-badge" style="display:none">0</span></a>
+      <a href="cart.html" class="nav-icon">🛒<span class="cart-badge" style="display:none">0</span></a>
+      <div class="hamburger" onclick="document.getElementById('navLinks').classList.toggle('open')"><span></span><span></span><span></span></div>
+    </div>
+  </div>
+</nav>
+
+<div class="page-header">
+  <div class="breadcrumb"><a href="index.html">Home</a><span>›</span><span>Wishlist</span></div>
+  <h1>My <span style="background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent">Wishlist</span></h1>
+  <p>Your saved summer favourites</p>
+</div>
+
+<section>
+  <div class="section-inner">
+    <div id="wlEmpty" class="empty-state" style="display:none">
+      <div class="icon">💔</div>
+      <h3>Your wishlist is empty</h3>
+      <p>Start adding items you love!</p>
+      <a href="products.html" class="btn btn-primary" style="display:inline-block;margin-top:1rem">Browse Products</a>
+    </div>
+    <div id="wlGrid" class="wl-grid"></div>
+    <div id="wlActions" style="display:none;text-align:center;margin-top:2rem">
+      <button onclick="addAllToCart()" class="btn btn-primary">🛒 Add All to Cart</button>
+      <button onclick="clearWishlist()" class="btn btn-outline" style="margin-left:1rem">Clear Wishlist</button>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-inner"><div class="footer-bottom"><p>© 2026 SummerGlow | <a href="index.html" style="color:var(--primary)">Home</a></p></div></div>
+</footer>
+
+<script src="js/data.js"></script>
+<script src="js/store.js"></script>
+<script>
+function renderWishlist(){
+  const ids=Store.getWishlist();
+  const grid=document.getElementById('wlGrid');
+  const empty=document.getElementById('wlEmpty');
+  const actions=document.getElementById('wlActions');
+  if(!ids.length){empty.style.display='block';grid.innerHTML='';actions.style.display='none';return;}
+  empty.style.display='none';
+  actions.style.display='block';
+  const products=PRODUCTS.filter(p=>ids.includes(p.id));
+  grid.innerHTML=products.map(p=>`
+    <div class="wl-card product-card" data-id="${p.id}">
+      <button class="wl-remove" onclick="removeItem(${p.id})" title="Remove">✕</button>
+      <div class="card-img-wrap">
+        <img src="${p.image}" alt="${p.name}" loading="lazy" onerror="this.src='https://via.placeholder.com/400x300/FF6B35/fff?text=Summer+Wear'">
+        ${p.badge?`<span class="badge badge--best-seller">${p.badge}</span>`:''}
+      </div>
+      <div class="card-body">
+        <span class="card-cat">${p.category}</span>
+        <h3 class="card-name"><a href="product-detail.html?id=${p.id}">${p.name}</a></h3>
+        <div class="card-stars">${Store.renderStars(p.rating)}</div>
+        <div class="card-price">
+          <span class="price-now">${Store.formatPrice(p.price)}</span>
+          ${p.originalPrice?`<span class="price-old">${Store.formatPrice(p.originalPrice)}</span>`:''}
+        </div>
+        <button class="btn-cart" onclick="Store.addToCart(${p.id})">🛒 Add to Cart</button>
+      </div>
+    </div>`).join('');
+}
+
+function removeItem(id){Store.removeFromWishlist(id);renderWishlist();}
+function addAllToCart(){Store.getWishlist().forEach(id=>Store.addToCart(id));}
+function clearWishlist(){Store.getWishlist().forEach(id=>Store.removeFromWishlist(id));renderWishlist();}
+document.addEventListener('DOMContentLoaded',renderWishlist);
+</script>
+</body>
+</html>

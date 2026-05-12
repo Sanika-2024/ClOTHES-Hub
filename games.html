@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Games – Spin & Scratch – SummerGlow</title>
+<link rel="stylesheet" href="css/style.css">
+<style>
+.wheel-wrap{position:relative;display:inline-block;}
+#pointer{position:absolute;top:-18px;left:50%;transform:translateX(-50%);font-size:2rem;z-index:10;filter:drop-shadow(0 4px 8px rgba(0,0,0,.5));}
+.coupon-chip{display:inline-block;background:linear-gradient(135deg,var(--primary),var(--accent));color:#fff;padding:.3rem 1rem;border-radius:50px;font-size:.85rem;font-weight:700;margin:.2rem;cursor:pointer;}
+.coupon-chip:hover{opacity:.85;}
+</style>
+</head>
+<body>
+<nav>
+  <div class="nav-inner">
+    <a class="logo" href="index.html">☀️ SummerGlow</a>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="index.html">Home</a></li><li><a href="products.html">Products</a></li>
+      <li><a href="wishlist.html">Wishlist</a></li><li><a href="cart.html">Cart</a></li>
+      <li><a href="games.html" style="color:var(--primary)">🎰 Games</a></li>
+      <li><a href="feedback.html">Reviews</a></li><li><a href="contact.html">Contact</a></li>
+    </ul>
+    <div class="nav-actions">
+      <a href="wishlist.html" class="nav-icon">❤️<span class="wl-badge" style="display:none">0</span></a>
+      <a href="cart.html" class="nav-icon">🛒<span class="cart-badge" style="display:none">0</span></a>
+      <div class="hamburger" onclick="document.getElementById('navLinks').classList.toggle('open')"><span></span><span></span><span></span></div>
+    </div>
+  </div>
+</nav>
+
+<div class="page-header">
+  <h1>🎰 <span style="background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent">Win Discounts!</span></h1>
+  <p>Spin the wheel or scratch a card to reveal exclusive summer deals</p>
+</div>
+
+<section>
+  <div class="section-inner">
+    <div class="games-grid">
+
+      <!-- SPIN WHEEL -->
+      <div class="game-card">
+        <h3>🎡 Spin-to-Win</h3>
+        <p>Spin the wheel to win discounts up to 25%!</p>
+        <div class="wheel-wrap">
+          <div id="pointer">▼</div>
+          <canvas id="spin-canvas" width="320" height="320"></canvas>
+        </div>
+        <div>
+          <button id="spin-btn" onclick="spinWheel()">🎡 SPIN!</button>
+          <div id="spin-result"></div>
+        </div>
+      </div>
+
+      <!-- SCRATCH CARD -->
+      <div class="game-card">
+        <h3>🃏 Scratch & Win</h3>
+        <p>Scratch the card to reveal your exclusive summer coupon!</p>
+        <div class="scratch-container" id="scratchContainer">
+          <div class="scratch-reveal" id="scratchReveal">
+            <div style="font-size:1.5rem;margin-bottom:.4rem">🎁</div>
+            <h2 id="scratchCode" style="letter-spacing:2px">????</h2>
+            <p id="scratchDesc">Scratch to reveal!</p>
+          </div>
+          <canvas id="scratch-canvas" width="280" height="160"></canvas>
+        </div>
+        <div id="scratch-result"></div>
+        <button class="new-card-btn" onclick="newScratchCard()" style="margin-top:.8rem">🔄 New Card</button>
+        <div style="margin-top:1.5rem">
+          <p style="font-size:.85rem;color:var(--muted);margin-bottom:.6rem">Available Coupons:</p>
+          <div>
+            <span class="coupon-chip" onclick="copyCoupon('SUMMER20')">SUMMER20 – 20% Off</span>
+            <span class="coupon-chip" onclick="copyCoupon('SPIN10')">SPIN10 – 10% Off</span>
+            <span class="coupon-chip" onclick="copyCoupon('SCRATCH15')">SCRATCH15 – 15% Off</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- HOW TO USE -->
+    <div style="margin-top:2rem;background:var(--card);border-radius:var(--radius);padding:2rem;border:1px solid rgba(255,255,255,.06)">
+      <h3 style="font-size:1.2rem;font-weight:700;margin-bottom:1rem">📋 How to Use Your Coupon</h3>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem">
+        <div style="display:flex;gap:.8rem;align-items:flex-start"><span style="font-size:1.5rem">1️⃣</span><div><h4 style="font-size:.95rem">Win a Coupon</h4><p style="font-size:.82rem;color:var(--muted)">Spin the wheel or scratch a card</p></div></div>
+        <div style="display:flex;gap:.8rem;align-items:flex-start"><span style="font-size:1.5rem">2️⃣</span><div><h4 style="font-size:.95rem">Copy Code</h4><p style="font-size:.82rem;color:var(--muted)">Click coupon chip to copy code</p></div></div>
+        <div style="display:flex;gap:.8rem;align-items:flex-start"><span style="font-size:1.5rem">3️⃣</span><div><h4 style="font-size:.95rem">Apply at Cart</h4><p style="font-size:.82rem;color:var(--muted)">Paste in the coupon field</p></div></div>
+        <div style="display:flex;gap:.8rem;align-items:flex-start"><span style="font-size:1.5rem">4️⃣</span><div><h4 style="font-size:.95rem">Save Money!</h4><p style="font-size:.82rem;color:var(--muted)">Enjoy your summer discount</p></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-inner"><div class="footer-bottom"><p>© 2026 SummerGlow | <a href="index.html" style="color:var(--primary)">Home</a></p></div></div>
+</footer>
+
+<script src="js/data.js"></script>
+<script src="js/store.js"></script>
+<script>
+// ── SPIN WHEEL ──────────────────────────────────────────────────────────────
+const segments=[
+  {label:'5% OFF',code:'WELCOME5',color:'#FF6B35'},
+  {label:'10% OFF',code:'SPIN10',color:'#FFD23F'},
+  {label:'Better Luck',code:null,color:'#2a2a45'},
+  {label:'15% OFF',code:'SCRATCH15',color:'#00B4D8'},
+  {label:'5% OFF',code:'WELCOME5',color:'#FF6B35'},
+  {label:'25% OFF',code:'SPIN25',color:'#9B59B6'},
+  {label:'Better Luck',code:null,color:'#2a2a45'},
+  {label:'20% OFF',code:'SUMMER20',color:'#27ae60'},
+];
+const canvas=document.getElementById('spin-canvas');
+const ctx=canvas.getContext('2d');
+const arc=2*Math.PI/segments.length;
+let currentAngle=0, spinning=false;
+
+function drawWheel(angle){
+  ctx.clearRect(0,0,320,320);
+  segments.forEach((seg,i)=>{
+    const start=angle+i*arc;
+    ctx.beginPath();
+    ctx.moveTo(160,160);
+    ctx.arc(160,160,150,start,start+arc);
+    ctx.closePath();
+    ctx.fillStyle=seg.color;
+    ctx.fill();
+    ctx.strokeStyle='rgba(255,255,255,.15)';
+    ctx.lineWidth=2;
+    ctx.stroke();
+    ctx.save();
+    ctx.translate(160,160);
+    ctx.rotate(start+arc/2);
+    ctx.fillStyle='#fff';
+    ctx.font='bold 13px Poppins,sans-serif';
+    ctx.textAlign='right';
+    ctx.fillText(seg.label,135,5);
+    ctx.restore();
+  });
+  // Center circle
+  ctx.beginPath();
+  ctx.arc(160,160,28,0,2*Math.PI);
+  ctx.fillStyle='#0D0D1A';
+  ctx.fill();
+  ctx.strokeStyle='rgba(255,255,255,.2)';
+  ctx.lineWidth=3;
+  ctx.stroke();
+  ctx.fillStyle='#fff';
+  ctx.font='bold 10px Poppins';
+  ctx.textAlign='center';
+  ctx.fillText('SPIN',160,164);
+}
+
+function spinWheel(){
+  if(spinning)return;
+  spinning=true;
+  document.getElementById('spin-btn').disabled=true;
+  document.getElementById('spin-result').textContent='';
+  const extra=Math.random()*2*Math.PI;
+  const totalRotation=(4+Math.random()*4)*2*Math.PI+extra;
+  const duration=4000;
+  const start=performance.now();
+  const startAngle=currentAngle;
+  function animate(now){
+    const elapsed=now-start;
+    const t=Math.min(elapsed/duration,1);
+    const ease=1-Math.pow(1-t,3);
+    currentAngle=startAngle+totalRotation*ease;
+    drawWheel(currentAngle);
+    if(t<1){requestAnimationFrame(animate);}
+    else{
+      spinning=false;
+      document.getElementById('spin-btn').disabled=false;
+      const normalAngle=((currentAngle%(2*Math.PI))+2*Math.PI)%(2*Math.PI);
+      const pointer=2*Math.PI-normalAngle;
+      const idx=Math.floor((pointer%(2*Math.PI))/arc)%segments.length;
+      const seg=segments[idx];
+      const res=document.getElementById('spin-result');
+      if(seg.code){
+        Store.showToast(`🎉 You won ${seg.label}! Code: ${seg.code}`,'success');
+        res.innerHTML=`🎉 You won <strong>${seg.label}</strong>!<br><span style="font-size:.85rem;color:var(--muted)">Code: </span><strong style="background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent">${seg.code}</strong>`;
+      } else {
+        res.innerHTML=`😔 Better luck next time! Try the scratch card 👉`;
+      }
+    }
+  }
+  requestAnimationFrame(animate);
+}
+
+drawWheel(currentAngle);
+
+// ── SCRATCH CARD ─────────────────────────────────────────────────────────────
+const coupons=[
+  {code:'SUMMER20',desc:'20% off on all orders!'},
+  {code:'SPIN10',desc:'10% off your next order!'},
+  {code:'SCRATCH15',desc:'15% off summer styles!'},
+  {code:'WELCOME5',desc:'5% off – Welcome gift!'},
+];
+let scratchCanvas=document.getElementById('scratch-canvas');
+let sCtx=scratchCanvas.getContext('2d');
+let isScratching=false, revealedPercent=0;
+let currentCoupon=coupons[Math.floor(Math.random()*coupons.length)];
+
+function initScratchCard(){
+  currentCoupon=coupons[Math.floor(Math.random()*coupons.length)];
+  document.getElementById('scratchCode').textContent=currentCoupon.code;
+  document.getElementById('scratchDesc').textContent=currentCoupon.desc;
+  sCtx.clearRect(0,0,280,160);
+  const grad=sCtx.createLinearGradient(0,0,280,160);
+  grad.addColorStop(0,'#C0C0C0');
+  grad.addColorStop(.5,'#E8E8E8');
+  grad.addColorStop(1,'#A0A0A0');
+  sCtx.fillStyle=grad;
+  sCtx.fillRect(0,0,280,160);
+  sCtx.fillStyle='#888';
+  sCtx.font='bold 14px Poppins';
+  sCtx.textAlign='center';
+  sCtx.fillText('✦ SCRATCH HERE ✦',140,75);
+  sCtx.fillText('Reveal your discount!',140,100);
+  document.getElementById('scratch-result').textContent='';
+  revealedPercent=0;
+}
+
+function getPos(e,canvas){
+  const r=canvas.getBoundingClientRect();
+  const src=e.touches?e.touches[0]:e;
+  return{x:src.clientX-r.left,y:src.clientY-r.top};
+}
+
+function scratch(e){
+  if(!isScratching)return;
+  e.preventDefault();
+  const {x,y}=getPos(e,scratchCanvas);
+  sCtx.globalCompositeOperation='destination-out';
+  sCtx.beginPath();
+  sCtx.arc(x,y,22,0,2*Math.PI);
+  sCtx.fill();
+  checkReveal();
+}
+
+function checkReveal(){
+  const data=sCtx.getImageData(0,0,280,160).data;
+  let clear=0;
+  for(let i=3;i<data.length;i+=4) if(data[i]<128)clear++;
+  revealedPercent=clear/(280*160);
+  if(revealedPercent>0.55&&!document.getElementById('scratch-result').textContent){
+    document.getElementById('scratch-result').textContent=`🎁 Code: ${currentCoupon.code} copied! Use at cart.`;
+    Store.showToast(`🎉 You won ${currentCoupon.code}!`,'success');
+    navigator.clipboard?.writeText(currentCoupon.code).catch(()=>{});
+  }
+}
+
+scratchCanvas.addEventListener('mousedown',()=>isScratching=true);
+scratchCanvas.addEventListener('mouseup',()=>isScratching=false);
+scratchCanvas.addEventListener('mousemove',scratch);
+scratchCanvas.addEventListener('touchstart',()=>isScratching=true,{passive:false});
+scratchCanvas.addEventListener('touchend',()=>isScratching=false);
+scratchCanvas.addEventListener('touchmove',scratch,{passive:false});
+
+function newScratchCard(){initScratchCard();}
+
+function copyCoupon(code){
+  navigator.clipboard?.writeText(code).catch(()=>{});
+  Store.showToast(`📋 "${code}" copied to clipboard!`,'success');
+}
+
+initScratchCard();
+</script>
+</body>
+</html>
